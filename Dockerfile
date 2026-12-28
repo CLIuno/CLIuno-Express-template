@@ -27,5 +27,5 @@ RUN cp .env.production .env
 # Expose the port on which the server will run
 EXPOSE 3000
 
-# Start the backend server
-CMD ["pnpm", "start"]
+# Run from source: TypeORM loads src/entities/*.ts at runtime, which a bundle does not contain
+CMD ["pnpm", "exec", "tsx", "src/app.ts"]
