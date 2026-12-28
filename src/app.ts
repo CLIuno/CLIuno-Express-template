@@ -5,19 +5,19 @@ import { fileURLToPath } from 'url'
 import cors from 'cors'
 import dotenv from 'dotenv'
 import express, { Express } from 'express'
-import session from 'express-session'
 import helmet from 'helmet'
 import morgan from 'morgan'
 
 import 'module-alias/register'
 import { initializeDataSource } from '@/database/app-data-source'
 import { ensureUploadDir } from '@/helpers/upload'
+import { apiLimiter } from '@/middlewares/limiter.middleware'
 import router from '@/routers'
 
 dotenv.config()
 
 if (process.env.NODE_ENV === 'production') {
-    const required = ['JWT_SECRET_KEY', 'REFRESH_JWT_SECRET_KEY', 'SESSION_SECRET']
+    const required = ['JWT_SECRET_KEY', 'REFRESH_JWT_SECRET_KEY']
     const missing = required.filter((name) => !process.env[name])
     if (missing.length > 0)
         throw new Error(`Set ${missing.join(', ')} before starting in production`)
@@ -31,23 +31,13 @@ const __dirname = path.dirname(__filename)
 
 APP.use(express.json())
 APP.set('trust proxy', 1) // Trust first proxy
-APP.use(
-    session({
-        secret: process.env.SESSION_SECRET || 'very-secret-key',
-        saveUninitialized: false,
-        resave: false,
-        cookie: {
-            maxAge: 86400000,
-            httpOnly: true,
-        },
-    }),
-)
+APP.use(apiLimiter)
 
 if (process.env.NODE_ENV === 'development') {
     APP.use(morgan('dev'))
     APP.use(
         cors({
-            origin: '*',
+            origin: /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/,
         }),
     )
 }

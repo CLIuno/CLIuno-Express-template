@@ -6,11 +6,12 @@ import { OTPController } from '@/controllers/auth/otp.controller'
 import RegisterController from '@/controllers/auth/register.controller'
 import { ResetPasswordController } from '@/controllers/auth/resetPassword.controller'
 import { ensureAuthenticated } from '@/middlewares/auth.middleware'
+import { credentialLimiter } from '@/middlewares/limiter.middleware'
 
 const router: Router = Router()
 
 // 🔐 Authentication
-router.post('/login', LoginController)
+router.post('/login', credentialLimiter, LoginController)
 router.post('/register', RegisterController)
 router.post('/logout', AuthController.logout)
 router.post('/refresh-token', AuthController.refreshToken)
@@ -21,14 +22,14 @@ router.post('/send-verify-email', ensureAuthenticated, AuthController.sendVerify
 router.post('/verify-email', AuthController.verifyEmail)
 
 // 🔑 Password Management
-router.post('/forgot-password', ResetPasswordController.forgotPassword)
-router.post('/reset-password', ResetPasswordController.resetPassword)
+router.post('/forgot-password', credentialLimiter, ResetPasswordController.forgotPassword)
+router.post('/reset-password', credentialLimiter, ResetPasswordController.resetPassword)
 router.post('/change-password', ensureAuthenticated, ResetPasswordController.changePassword)
 
 // 🔐 OTP Management
 router.post('/otp/verify', ensureAuthenticated, OTPController.otpVerify)
 router.post('/otp/generate', ensureAuthenticated, OTPController.otpGenerate)
-router.post('/otp/validate', ensureAuthenticated, OTPController.otpValidate)
+router.post('/otp/validate', credentialLimiter, ensureAuthenticated, OTPController.otpValidate)
 router.post('/otp/disable', ensureAuthenticated, OTPController.otpDisable)
 
 // Fallback for invalid requests
