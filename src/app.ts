@@ -16,6 +16,13 @@ import router from '@/routers'
 
 dotenv.config()
 
+if (process.env.NODE_ENV === 'production') {
+    const required = ['JWT_SECRET_KEY', 'REFRESH_JWT_SECRET_KEY', 'SESSION_SECRET']
+    const missing = required.filter((name) => !process.env[name])
+    if (missing.length > 0)
+        throw new Error(`Set ${missing.join(', ')} before starting in production`)
+}
+
 // Create an Express application
 const APP: Express = express()
 const PORT = process.env.PORT || 3000
