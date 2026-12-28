@@ -8,8 +8,8 @@ overrides:
   esbuild: ^0.28.1
   postcss: ^8.5.23
   js-yaml@3>argparse: ^2.0.1
-  glob: ^14.0.6
-  minimatch: ^11.0.8
+  glob@>=10: ^14.0.6
+  minimatch@>=9: ^11.0.8
 
 importers:
 
