@@ -18,5 +18,5 @@ overrides:
   postcss: ^8.5.23
   'js-yaml@3>argparse': ^2.0.1
   # jest and nodemon (dev-only) pin the previous majors
-  'glob@>=10': ^14.0.6
+  'glob@>=10': ^15.0.14
   'minimatch@>=9': ^11.0.8
